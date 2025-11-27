@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultra Compact Goal Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS STÍLUSOK (Ultra Kompakt, Világos Design) --- */
+
+        /* Alap beállítások */
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #f0f0f0;
+            color: #333333;
+            margin: 0;
+            padding: 5px; /* Csökkentett padding */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* Fő konténer */
+        .container {
+            width: 100%;
+            max-width: 450px; /* Szűkebb konténer */
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1rem; /* Még kisebb címsor */
+            margin-bottom: 15px;
+            color: #1a1a1a;
+            text-shadow: 1px 1px #888;
+        }
+
+        /* Kompakt Pixel Box */
+        .pixel-box {
+            border: 2px solid #333333;
+            padding: 8px; /* Csökkentett padding */
+            margin-bottom: 10px; /* Csökkentett margó */
+            background-color: #ffffff;
+            box-shadow: 3px 3px 0 #888888;
+        }
+
+        h2 {
+            font-size: 0.8rem; /* Még kisebb alcím */
+            margin-top: 0;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #aaaaaa;
+            padding-bottom: 3px;
+            color: #0056b3;
+        }
+        
+        /* Input & Button Group */
+        .input-group {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        input[type="number"] {
+            flex-grow: 1;
+            min-width: 80px;
+            padding: 5px;
+            border: 2px solid #333333;
+            background-color: #e8e8e8;
+            color: #333333;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.55rem;
+            box-shadow: 1px 1px 0 #555;
+            height: 25px;
+        }
+
+        /* Pixel Button */
+        .pixel-button {
+            padding: 6px 8px; /* Kisebb gombok */
+            border: 2px solid #333333;
+            background-color: #007bff;
+            color: #ffffff;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.5rem; /* Kisebb gomb szöveg */
+            cursor: pointer;
+            box-shadow: 2px 2px 0 #333333;
+            transition: all 0.05s;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .pixel-button:active {
+            box-shadow: 1px 1px 0 #333;
+            transform: translate(1px, 1px);
+        }
+        
+        .pixel-button.save { background-color: #28a745; }
+        .pixel-button.load { background-color: #ffc107; color: #333; }
+        .pixel-button.reset { background-color: #dc3545; }
+
+
+        /* Progress Bar */
+        .progressbar-container {
+            border: 2px solid #333333;
+            background-color: #e0e0e0;
+            height: 15px; /* Alacsonyabb sáv */
+            position: relative;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+
+        .progressbar-fill {
+            height: 100%;
+            background-color: #ff9900;
+            width: 0%;
+            transition: width 0.5s ease-out;
+        }
+
+        /* Statisztikák és Szöveg */
+        .goal-setup p, .score-input-area p {
+            font-size: 0.7rem;
+            margin: 5px 0 0 0;
+            line-height: 1.2;
+        }
+
+        /* Kompakt statisztika és visszaszámláló elrendezés */
+        .compact-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap; /* Kis képernyőn törjön */
+            font-size: 0.6rem;
+            margin-top: 5px;
+        }
+        
+        .compact-info > div {
+            flex: 1 1 48%; /* Oszlopok */
+            margin: 2px 0;
+            line-height: 1.3;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 3px 0;
+            border-bottom: 1px dotted #ccc;
+            padding-bottom: 1px;
+        }
+
+        .stats-row span {
+            font-weight: bold;
+        }
+
+        .small-text {
+            font-size: 0.5rem;
+            opacity: 0.8;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px dotted #aaaaaa;
+            margin: 10px 0;
+        }
+        
+        /* Címkék elrejtése a helytakarékosságért */
+        label { display: none; }
+
+        /* Reszponzív beállítások */
+        @media (max-width: 400px) {
+            .input-group {
+                flex-wrap: wrap; 
+            }
+            .input-group input, .input-group button {
+                flex-basis: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GOAL TRACKER 🎯</h1>
+
+        <section class="pixel-box goal-setup">
+            <h2>SETUP & STATUS</h2>
+            <div class="input-group">
+                <input type="number" id="monthlyGoal" min="1" value="100" placeholder="Target Score">
+                <button onclick="setGoal()" class="pixel-button">Set Goal</button>
+                <input type="number" id="scoreInput" min="1" placeholder="Add Score">
+                <button onclick="addScore()" class="pixel-button">Add</button>
+            </div>
+            
+            <hr>
+            
+            <p id="currentGoal" style="font-weight: bold;">GOAL: 0 / PROGRESS: <span id="currentProgressValue">0</span></p>
+        </section>
+
+        <section class="pixel-box progress-countdown-area">
+            <h2>PROGRESS & TIME LEFT</h2>
+            <p style="margin: 0 0 5px 0;">Progress: <span id="progressPercentage">0%</span></p>
+            <div class="progressbar-container">
+                <div id="progressBar" class="progressbar-fill"></div>
+            </div>
+            <div class="compact-info" style="justify-content: center; margin-top: 8px;">
+                <span style="font-weight: bold;">TIME LEFT: </span> <span id="countdownTimer">Loading...</span>
+            </div>
+        </section>
+
+        <section class="pixel-box statistics-area">
+            <h2>STATISTICS 📊</h2>
+            <div class="compact-info">
+                <div class="stats-row">Inputs: <span id="statsCount">0</span></div>
+                <div class="stats-row">Avg. Value: <span id="statsAvg">0</span></div>
+                <div class="stats-row">Needed: <span id="statsNeeded">0</span></div>
+            </div>
+        </section>
+
+        <section class="pixel-box data-management">
+            <h2>DATA</h2>
+            <div class="input-group" style="justify-content: space-around;">
+                <button onclick="saveData()" class="pixel-button save">Save</button>
+                <button onclick="loadData()" class="pixel-button load">Load</button>
+                <button onclick="resetData()" class="pixel-button reset">Reset</button>
+            </div>
+            <p class="small-text">Data is stored locally in your browser (Local Storage).</p>
+        </section>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIKA ---
+
+        const STORAGE_KEY = 'ultraCompactGoalTrackerData';
+
+        let state = {
+            goal: 0,
+            progress: 0,
+            inputCount: 0,
+            totalInputSum: 0,
+            lastInput: 0,
+        };
+
+        // --- Initialization and Data Handling ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            updateUI();
+            setInterval(updateCountdown, 1000); 
+        });
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                state = JSON.parse(savedData);
+                document.getElementById('monthlyGoal').value = state.goal > 0 ? state.goal : 100;
+            } else {
+                document.getElementById('monthlyGoal').value = 100;
+            }
+        }
+
+        function resetData() {
+            if (confirm("Are you sure you want to reset ALL data?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                state = { goal: 0, progress: 0, inputCount: 0, totalInputSum: 0, lastInput: 0 };
+                updateUI();
+                document.getElementById('monthlyGoal').value = 100;
+            }
+        }
+
+        // --- Goal and Score Logic ---
+
+        function setGoal() {
+            const newGoal = parseInt(document.getElementById('monthlyGoal').value, 10) || 0; 
+            if (newGoal > 0) {
+                state.goal = newGoal;
+                updateUI();
+                saveData();
+            } else {
+                alert("Goal must be a positive number!");
+            }
+        }
+
+        function addScore() {
+            const scoreInputEl = document.getElementById('scoreInput');
+            const score = parseInt(scoreInputEl.value, 10);
+
+            if (score > 0) {
+                state.progress += score;
+                state.inputCount += 1;
+                state.totalInputSum += score;
+                
+                scoreInputEl.value = '';
+                updateUI();
+                saveData();
+            } else {
+                alert("Please enter a positive score!");
+            }
+        }
+
+        // --- UI Updates ---
+
+        function updateStatistics() {
+            const avgInput = state.inputCount > 0 ? (state.totalInputSum / state.inputCount) : 0;
+            const remainingScore = Math.max(0, state.goal - state.progress);
+            
+            let neededInputsText;
+            if (remainingScore <= 0) {
+                neededInputsText = '0';
+            } else if (avgInput > 0) {
+                neededInputsText = Math.ceil(remainingScore / avgInput);
+            } else {
+                neededInputsText = 'N/A';
+            }
+
+            document.getElementById('statsCount').textContent = state.inputCount;
+            document.getElementById('statsAvg').textContent = avgInput.toFixed(2);
+            document.getElementById('statsNeeded').textContent = neededInputsText;
+        }
+
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            let percentage = 0;
+
+            if (state.goal > 0) {
+                percentage = Math.min(100, (state.progress / state.goal) * 100);
+            }
+            
+            progressBar.style.width = percentage + '%';
+            document.getElementById('progressPercentage').textContent = Math.round(percentage) + '%';
+            
+            if (state.progress >= state.goal && state.goal > 0) {
+                progressBar.style.backgroundColor = '#28a745';
+            } else {
+                progressBar.style.backgroundColor = '#ff9900';
+            }
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0); 
+            const diff = endOfMonth.getTime() - now.getTime();
+            
+            if (diff <= 0) {
+                document.getElementById('countdownTimer').textContent = "ENDED";
+                return;
+            }
+
+            const s = Math.floor((diff / 1000) % 60);
+            const m = Math.floor((diff / (1000 * 60)) % 60);
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            const format = (time) => String(time).padStart(2, '0');
+
+            document.getElementById('countdownTimer').textContent = 
+                `${d}d ${format(h)}h ${format(m)}m ${format(s)}s`;
+        }
+
+
+        function updateUI() {
+            document.getElementById('currentGoal').innerHTML = `GOAL: ${state.goal} / PROGRESS: <span id="currentProgressValue">${state.progress}</span>`;
+
+            updateProgressBar();
+            updateStatistics();
+        }
+    </script>
+</body>
+</html>
